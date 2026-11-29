@@ -72,4 +72,5 @@ int main()
     //assert(indiceInvalideDetecte);
 
     //std::cout << "Tous les tests du graphe ont reussi.\n";
+    return 0;
 }

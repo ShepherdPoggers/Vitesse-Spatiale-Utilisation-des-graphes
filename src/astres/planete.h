@@ -9,12 +9,12 @@ class planete {
     double x = 0.0;
     double y = 0.0;
     int population = 0;
-    int prixEssence = 0;
+    double prixEssence = 0.0;
 
 public:
     //Constructor
     planete(std::string name, double x, double y, int population, std::string nation,
-            int prix_essence);
+            double prix_essence);
 
     //Getter
     std::string getNom() const;
@@ -22,7 +22,7 @@ public:
     double getX() const;
     double getY() const;
     int getPopulation() const;
-    int prix_essence() const;
+    double prix_essence() const;
 };
 
 

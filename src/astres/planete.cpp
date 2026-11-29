@@ -4,7 +4,7 @@
 
 //Constructor
 planete::planete(std::string name, const double x, const double y, const int population, std::string nation,
-                 const int prix_essence)
+                 const double prix_essence)
     : nom(std::move(name)),
       nation(std::move(nation)),
       x(x),
@@ -34,6 +34,6 @@ int planete::getPopulation() const {
     return population;
 }
 
-int planete::prix_essence() const {
+double planete::prix_essence() const {
     return prixEssence;
 }
