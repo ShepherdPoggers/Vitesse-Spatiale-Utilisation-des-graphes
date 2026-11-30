@@ -3,6 +3,7 @@
 #include <list>
 #include <string>
 #include <vector>
+#include <ostream>
 
 #include "planete.h"
 #include "Graph.h"
@@ -17,14 +18,26 @@ struct Transaction
     std::vector<std::string> parametres;
 };
 
+class Conflit
+{
+private:
+    std::string nation1;
+    std::string nation2;
+public:
+    Conflit(std::string premiereNation, std::string secondeNation);
+    bool operator==(const string& unString);
+};
+
 class Game
 {
 private:
     const std::string fichierTransaction;
+    std::string fichierPlanet;
     std::list<Transaction> transactions;
     std::vector<Planete> planetes;
     std::vector<Vaisseaux> typesVaisseaux;
-    Graphe<Planete>* carte;
+    std::vector<Conflit> conflits;
+    Graphe<Planete> *carte;
 
 public:
     explicit Game(const std::string &unFichierTransaction);
@@ -34,11 +47,11 @@ public:
     void ChargerVaisseaux(const std::string &fichier);
     const std::vector<Planete> &getPlanetes() const { return planetes; }
     const std::vector<Vaisseaux> &getVaisseaux() const { return typesVaisseaux; }
-    void construireGraph(const Vaisseaux &v);
+    void construireGraph(const Vaisseaux &v, bool avecCout = false);
     const Vaisseaux &trouverVaisseau(const std::string &unString) const;
     const Planete &trouverPlanet(const std::string &unString) const;
-    void trouverSiChemin(const std::string& v, const std::string& p1, const std::string& p2);
-    void trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom);
+    void trouverSiChemin(const std::string &v, const std::string &p1, const std::string &p2);
+    void trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout = false);
     // Ajoute les transactions du fichier dans l'ordre, sans les exécuter.
     void ChargerTransaction();
     void exectuer();

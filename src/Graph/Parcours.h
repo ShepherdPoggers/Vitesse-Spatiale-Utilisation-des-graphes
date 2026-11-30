@@ -3,6 +3,7 @@
 #include "Graph.h"
 #include "list"
 #include <limits>
+#include <algorithm>
 
 const int NON_VISITE = 0;
 const int VISITE = 1;
@@ -42,7 +43,7 @@ void BFS(Graphe<T> &g, int debut, Visite visiter)
     }
 }
 template <typename T>
-std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double& poids)
+std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double &poids)
 {
     const double INFINI = std::numeric_limits<double>::infinity();
     reinitialiserMarques(g);
@@ -88,5 +89,6 @@ std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double
         pos = precedent[pos];
     }
     poids = distances[fin];
+    std::reverse(solution.begin(), solution.end());
     return solution;
 }

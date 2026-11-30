@@ -48,6 +48,7 @@ void Game::ChargerPlanetes(const string &fichier)
         throw runtime_error("Impossible d'ouvrir le fichier de planetes : " + fichier);
 
     vector<Planete> nouvellesPlanetes;
+    fichierPlanet = fichier;
     string ligne;
     int numeroLigne = 0;
     while (getline(entree, ligne))
@@ -132,11 +133,12 @@ const Planete &Game::trouverPlanet(const string &unString) const
     throw invalid_argument("La planète recherché n'existe pas");
 }
 
-void Game::construireGraph(const Vaisseaux &v)
+void Game::construireGraph(const Vaisseaux &v, bool avecCout)
 {
     reinitialiserMarques(*carte);
     carte->effacerAretes();
     size_t size = planetes.size();
+
     double distancePermise = v.getCapaciteEssence();
     double distance;
     for (size_t i = 0; i < size; i++)
@@ -146,15 +148,24 @@ void Game::construireGraph(const Vaisseaux &v)
         {
             const Planete &p2 = planetes[j];
             distance = Planete::calculerDistance(p1, p2);
-            if (distance <= distancePermise)
+
+            if (distance <= distancePermise) // Inclure l'apartencance à un conflit ici
             {
-                carte->definirArete(i, j, distance);
-                carte->definirArete(j, i, distance);
+                double aller = distance;
+                double retour = distance;
+
+                if (avecCout)
+                {
+                    aller *= p1.prix_essence();
+                    retour *= p2.prix_essence();
+                }
+
+                carte->definirArete(i, j, aller);
+                carte->definirArete(j, i, retour);
             }
         }
     }
 }
-
 void Game::trouverSiChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom)
 {
     const Vaisseaux v = trouverVaisseau(vNom);
@@ -171,23 +182,58 @@ void Game::trouverSiChemin(const std::string &vNom, const std::string &p1Nom, co
         cout << "Aucun chemin n'existe entre " << p1 << " et " << p2 << endl;
 }
 
-void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom)
+void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout)
 {
     const Vaisseaux v = trouverVaisseau(vNom);
     const Planete p1 = trouverPlanet(p1Nom);
     const Planete p2 = trouverPlanet(p2Nom);
-    construireGraph(v);
+    construireGraph(v, utiliseCout);
     int indiceP1 = carte->trouverIndice(p1);
     int indiceP2 = carte->trouverIndice(p2);
     double poids = 0;
+    string route;
+    if (utiliseCout)
+        route = "3";
+    else
+        route = "2";
+
     vector<int> solution = dijkstra(*carte, indiceP1, indiceP2, poids);
     if (carte->obtenirMarque(indiceP2) == VISITE)
     {
-        for(const int& i : solution)
+        double distanceTotale = 0;
+        double coutTotal = 0;
+        ostringstream message;
+        message << "ROUTE " << route << endl;
+        message << "PLANETES " << fichierPlanet << endl;
+        message << "VAISSEAU " << v << endl;
+        message << "DEPART " << p1 << endl;
+        message << "ARRIVEE " << p2 << endl;
+
+        for (size_t i = 1; i < solution.size(); ++i)
         {
-            cout << planetes[i] << "--> ";
+            const Planete &depart = planetes[solution[i - 1]];
+            const Planete &arrivee = planetes[solution[i]];
+
+            double distance = Planete::calculerDistance(depart, arrivee);
+            double cout = distance * depart.prix_essence();
+
+            distanceTotale += distance;
+            coutTotal += cout;
+
+            message << arrivee.getNom() << " "
+                    << distance << " " << cout << '\n';
         }
-        cout << endl;
+        std::cout << message.str();
+
+        if (!chemin.empty())
+        {
+            std::ofstream fichier(chemin);
+
+            if (!fichier)
+                throw std::runtime_error("Impossible d'ouvrir : " + chemin);
+
+            fichier << message.str();
+        }
     }
     else
         cout << "Aucun chemin n'existe entre " << p1 << " et " << p2 << endl;
@@ -214,11 +260,17 @@ void Game::exectuer()
         }
         else if (param == "?2")
         {
-            trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2]);
+            string chemin = "";
+            if (t.parametres.size() == 4)
+                chemin = t.parametres[3];
+            trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2], chemin);
         }
         else if (param == "?3")
         {
-            // À compléter : traiter la requête ?3.
+            string chemin = "";
+            if (t.parametres.size() == 4)
+                chemin = t.parametres[3];
+            trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2], chemin, true);
         }
         else if (param == "/")
         {

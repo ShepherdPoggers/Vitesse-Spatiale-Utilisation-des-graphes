@@ -23,5 +23,5 @@ bool Vaisseaux::operator==(const std::string &unString) const
 
 std::ostream& operator<<(std::ostream& sortie, const Vaisseaux& vaisseau)
 {
-    return sortie << vaisseau.modele;
+    return sortie << vaisseau.modele << " " << vaisseau.capaciteEssence;
 }
