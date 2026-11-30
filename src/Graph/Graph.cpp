@@ -1,8 +1,8 @@
 #include "Graph.h"
 
-// ----- Edge -----
+// ----- Arete -----
 
-Edge::Edge() { vert = -1; wt = -1; }
-Edge::Edge(int v, double w) { vert = v; wt = w; }
-int Edge::vertex() { return vert; }
-double Edge::weight() { return wt; }
+Arete::Arete() { destination = -1; valeurPoids = -1; }
+Arete::Arete(int v, double w) { destination = v; valeurPoids = w; }
+int Arete::sommetDestination() { return destination; }
+double Arete::poids() { return valeurPoids; }

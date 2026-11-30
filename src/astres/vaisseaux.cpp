@@ -1,16 +1,27 @@
 #include "vaisseaux.h"
 
+#include <ostream>
 #include <utility>
 
-vaisseaux::vaisseaux(std::string modele, const double capacite_essence)
+Vaisseaux::Vaisseaux(std::string modele, const double capacite_essence)
     : modele(std::move(modele)),
       capaciteEssence(capacite_essence) {
 }
 
-std::string vaisseaux::getModele() const {
+std::string Vaisseaux::getModele() const {
     return modele;
 }
 
-double vaisseaux::capacite_essence() const {
+double Vaisseaux::getCapaciteEssence() const {
     return capaciteEssence;
+}
+
+bool Vaisseaux::operator==(const std::string &unString) const
+{
+    return modele == unString;
+}
+
+std::ostream& operator<<(std::ostream& sortie, const Vaisseaux& vaisseau)
+{
+    return sortie << vaisseau.modele;
 }

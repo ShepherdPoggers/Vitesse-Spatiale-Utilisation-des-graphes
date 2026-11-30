@@ -1,0 +1,22 @@
+#P Planetes20nations.txt
+#V Vaisseaux4.txt
+&
+?1 SUPP-ID75-P Delta_1 Omega_1
+?1 SUPP-ID100-WP Delta_1 Omega_1
+?1 VITT-MOD-Z150 Delta_1 Omega_1
+?1 TURBO-TITAN-Y Delta_1 Omega_1
+?2 VITT-MOD-Z150 Delta_1 Omega_1 1_court_Z150.txt
+?3 VITT-MOD-Z150 Delta_1 Omega_1 1_cout_Z150.txt
+?2 TURBO-TITAN-Y Delta_1 Omega_1 1_court_TURBO.txt
+?3 TURBO-TITAN-Y Delta_1 Omega_1 1_cout_TURBO.txt
+!S SUPP-ID100-WP 1_secteurs_ID100.txt
+!S VITT-MOD-Z150 1_secteurs_Z150.txt
+!S TURBO-TITAN-Y 1_secteurs_TURBO.txt
+/ Delta Omega
+?2 TURBO-TITAN-Y Delta_1 Omega_1 2_court_TURBO.txt
+?3 TURBO-TITAN-Y Delta_1 Omega_1 2_cout_TURBO.txt
+/ Sigma Omega
+?1 TURBO-TITAN-Y Delta_1 Omega_1
+?2 TURBO-TITAN-Y Delta_1 Omega_1 3_court_TURBO.txt
+!S TURBO-TITAN-Y 3_secteurs_TURBO.txt
+&

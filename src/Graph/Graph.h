@@ -1,159 +1,145 @@
 #pragma once
 
 #include <cassert>
-#include <list>
 #include <vector>
 
-// Edge class for Adjacency List graph representation
-class Edge {
-    int vert;
-    double wt;
+// Arête reliant un sommet à une destination, avec un poids.
+class Arete {
+    int destination;
+    double valeurPoids;
 
 public:
-    Edge();
-    Edge(int v, double w);
-    int vertex();
-    double weight();
+    Arete();
+    Arete(int v, double w);
+    int sommetDestination();
+    double poids();
 };
 
 template <typename T>
-class Graph {
+class Graphe {
 private:
-    std::list<Edge>** vertex; // List headers
-    std::vector<std::list<Edge>::iterator> position; // Current position in each list
+    std::vector<std::vector<Arete>> connexions; // Connexions sortantes de chaque sommet
     std::vector<T> sommets;
-    int numVertex, numEdge; // Number of vertices, edges
-    int* mark; // Pointer to mark array
-    void Init(int n);
+    int nombreSommets, nombreAretes; // Nombre de sommets et d’arêtes
+    int* marques; // Tableau des marques de visite
+    void initialiser(int n);
 
 public:
-    Graph(const std::vector<T>& listeSommets);
-    Graph(const Graph&) = delete;
-    Graph& operator=(const Graph&) = delete;
-    ~Graph();
+    Graphe(const std::vector<T>& listeSommets);
+    Graphe(const Graphe&) = delete;
+    Graphe& operator=(const Graphe&) = delete;
+    ~Graphe();
 
-    int n();
-    int e();
-    int first(int v);
-    int next(int v, int w);
-    void setEdge(int i, int j, double weight);
-    void delEdge(int i, int j);
-    bool isEdge(int i, int j);
-    double weight(int i, int j);
-    int getMark(int v);
-    void setMark(int v, int val);
+    int nombreDeSommets();
+    int nombreDAretes();
+    int premierVoisin(int v);
+    int voisinSuivant(int v, int w);
+    void definirArete(int i, int j, double poids);
+    void supprimerArete(int i, int j);
+    bool existeArete(int i, int j);
+    double poids(int i, int j);
+    int obtenirMarque(int v);
+    void definirMarque(int v, int val);
     const T& sommet(int indice) const;
+    // Retourne le premier indice correspondant, ou -1 si l'élément est absent.
+    // T doit pouvoir être comparé à Element avec operator==.
+    template <typename Element>
+    int trouverIndice(const Element& element) const;
+    void effacerAretes();
 };
 
-// ----- Graph -----
+// ----- Graphe -----
 
 template <typename T>
-Graph<T>::Graph(const std::vector<T>& listeSommets)
+Graphe<T>::Graphe(const std::vector<T>& listeSommets)
 {
     sommets = listeSommets;
-    Init(static_cast<int>(sommets.size()));
+    initialiser(static_cast<int>(sommets.size()));
 }
 
 template <typename T>
-Graph<T>::~Graph()
+Graphe<T>::~Graphe()
 {
-    delete[] mark;
-
-    for (int i = 0; i < numVertex; i++)
-        delete vertex[i];
-
-    delete[] vertex;
+    delete[] marques;
 }
 
 template <typename T>
-void Graph<T>::Init(int n)
+void Graphe<T>::initialiser(int n)
 {
-    numVertex = n;
-    numEdge = 0;
+    nombreSommets = n;
+    nombreAretes = 0;
 
-    mark = new int[n];
-    for (int i = 0; i < numVertex; i++)
-        mark[i] = 0;
+    marques = new int[n];
+    for (int i = 0; i < nombreSommets; i++)
+        marques[i] = 0;
 
-    vertex = new std::list<Edge>*[numVertex];
-    position.resize(numVertex);
-
-    for (int i = 0; i < numVertex; i++)
-        vertex[i] = new std::list<Edge>();
+    connexions.resize(nombreSommets);
 }
 
 template <typename T>
-int Graph<T>::n() { return numVertex; }
+int Graphe<T>::nombreDeSommets() { return nombreSommets; }
 
 template <typename T>
-int Graph<T>::e() { return numEdge; }
+int Graphe<T>::nombreDAretes() { return nombreAretes; }
 
 template <typename T>
-int Graph<T>::first(int v)
+int Graphe<T>::premierVoisin(int v)
 {
-    if (vertex[v]->size() == 0)
-        return numVertex;
+    if (connexions[v].empty())
+        return nombreSommets;
 
-    position[v] = vertex[v]->begin();
-    return position[v]->vertex();
+    return connexions[v].front().sommetDestination();
 }
 
 template <typename T>
-int Graph<T>::next(int v, int w)
+int Graphe<T>::voisinSuivant(int v, int w)
 {
-    if (isEdge(v, w)) {
-        auto it = position[v];
-        it++;
-
-        if (it != vertex[v]->end()) {
-            position[v]++;
-            return position[v]->vertex();
+    for (auto it = connexions[v].begin(); it != connexions[v].end(); ++it) {
+        if (it->sommetDestination() == w) {
+            ++it;
+            return it != connexions[v].end() ? it->sommetDestination() : nombreSommets;
         }
     }
 
-    return numVertex;
+    return nombreSommets;
 }
 
 template <typename T>
-void Graph<T>::setEdge(int i, int j, double weight)
+void Graphe<T>::definirArete(int i, int j, double poids)
 {
-    assert(weight > 0);
-    Edge currEdge(j, weight);
+    assert(poids > 0);
+    auto& voisins = connexions[i];
+    auto it = voisins.begin();
+    // Conserve les voisins dans l'ordre croissant de leur indice.
+    while (it != voisins.end() && it->sommetDestination() < j)
+        ++it;
 
-    if (isEdge(i, j)) {
-        position[i] = vertex[i]->erase(position[i]);
-        vertex[i]->insert(position[i], currEdge);
+    if (it != voisins.end() && it->sommetDestination() == j) {
+        *it = Arete(j, poids);
+    } else {
+        voisins.insert(it, Arete(j, poids));
+        ++nombreAretes;
     }
-    else {
-        numEdge++;
+}
 
-        for (position[i] = vertex[i]->begin();
-            position[i] != vertex[i]->end();
-            position[i]++) {
-            if (position[i]->vertex() > j)
-                break;
+template <typename T>
+void Graphe<T>::supprimerArete(int i, int j)
+{
+    auto& voisins = connexions[i];
+    for (auto it = voisins.begin(); it != voisins.end(); ++it) {
+        if (it->sommetDestination() == j) {
+            voisins.erase(it);
+            --nombreAretes;
+            return;
         }
-
-        vertex[i]->insert(position[i], currEdge);
     }
 }
 
 template <typename T>
-void Graph<T>::delEdge(int i, int j)
+bool Graphe<T>::existeArete(int i, int j)
 {
-    if (isEdge(i, j)) {
-        position[i] = vertex[i]->erase(position[i]);
-        numEdge--;
-    }
-}
-
-template <typename T>
-bool Graph<T>::isEdge(int i, int j)
-{
-    for (position[i] = vertex[i]->begin();
-        position[i] != vertex[i]->end();
-        position[i]++) {
-        if (position[i]->vertex() == j)
+    for (auto& arete : connexions[i]) {
+        if (arete.sommetDestination() == j)
             return true;
     }
 
@@ -161,22 +147,45 @@ bool Graph<T>::isEdge(int i, int j)
 }
 
 template <typename T>
-double Graph<T>::weight(int i, int j)
+void Graphe<T>::effacerAretes()
 {
-    if (isEdge(i, j))
-        return position[i]->weight();
+    for (auto& voisins : connexions)
+        voisins.clear();
+
+    nombreAretes = 0;
+}
+
+template <typename T>
+double Graphe<T>::poids(int i, int j)
+{
+    for (auto& arete : connexions[i]) {
+        if (arete.sommetDestination() == j)
+            return arete.poids();
+    }
 
     return 0;
 }
 
 template <typename T>
-int Graph<T>::getMark(int v) { return mark[v]; }
+int Graphe<T>::obtenirMarque(int v) { return marques[v]; }
 
 template <typename T>
-void Graph<T>::setMark(int v, int val) { mark[v] = val; }
+void Graphe<T>::definirMarque(int v, int val) { marques[v] = val; }
 
 template <typename T>
-const T& Graph<T>::sommet(int indice) const
+const T& Graphe<T>::sommet(int indice) const
 {
     return sommets.at(indice);
+}
+
+template <typename T>
+template <typename Element>
+int Graphe<T>::trouverIndice(const Element& element) const
+{
+    for (int i = 0; i < nombreSommets; ++i) {
+        if (sommets[i] == element)
+            return i;
+    }
+
+    return -1;
 }

@@ -69,5 +69,7 @@ Testing/
 
 # Cache local de Visual Studio
 .vs/
+.vscode/
+
 
 fichiersAutre/

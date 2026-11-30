@@ -1,39 +1,75 @@
 #include "planete.h"
+#include <cmath>
+#include <ostream>
 
 #include <utility>
 
-//Constructor
-planete::planete(std::string name, const double x, const double y, const int population, std::string nation,
+// Constructor
+Planete::Planete(std::string name, const double x, const double y, const int population, std::string nation,
                  const double prix_essence)
     : nom(std::move(name)),
       nation(std::move(nation)),
       x(x),
       y(y),
       population(population),
-      prixEssence(prix_essence) {
+      prixEssence(prix_essence)
+{
 }
 
-//Getter
-std::string planete::getNom() const {
+// Getter
+std::string Planete::getNom() const
+{
     return nom;
 }
 
-std::string planete::getNation() const {
+std::string Planete::getNation() const
+{
     return nation;
 }
 
-double planete::getX() const {
+double Planete::getX() const
+{
     return x;
 }
 
-double planete::getY() const {
+double Planete::getY() const
+{
     return y;
 }
 
-int planete::getPopulation() const {
+int Planete::getPopulation() const
+{
     return population;
 }
 
-double planete::prix_essence() const {
+double Planete::prix_essence() const
+{
     return prixEssence;
+}
+
+bool Planete::operator==(const std::string &unString) const
+{
+    return nom == unString;
+}
+
+std::ostream& operator<<(std::ostream& sortie, const Planete& planete)
+{
+    return sortie << planete.nom;
+}
+
+
+bool Planete::operator==(const Planete &unePlanete) const
+{
+    return nom == unePlanete.nom;
+}
+
+
+double Planete::calculerDistance(const Planete& p1, const Planete& p2)
+{
+
+    double dx = (p1.x - p2.x);
+    double dy = (p1.y - p2.y);
+    double hyp = sqrt((pow(dx, 2) + pow(dy, 2)));
+
+    return hyp;
 }
