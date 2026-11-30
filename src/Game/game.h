@@ -25,7 +25,14 @@ private:
     std::string nation2;
 public:
     Conflit(std::string premiereNation, std::string secondeNation);
-    bool operator==(const string& unString);
+    const std::string &getNation1() const;
+    const std::string &getNation2() const;
+    // Indique si une nation participe à ce conflit.
+    bool operator==(const std::string &uneNation) const;
+    // L'ordre des deux nations ne change pas le conflit.
+    bool operator==(const Conflit &autre) const;
+    bool oppose(const std::string &premiereNation, const std::string &secondeNation) const;
+    friend std::ostream &operator<<(std::ostream &os, const Conflit &conflit);
 };
 
 class Game

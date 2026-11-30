@@ -4,9 +4,49 @@
 #include <sstream>
 #include <stdexcept>
 #include <iostream>
+#include <algorithm>
+#include <utility>
 #include "Parcours.h"
 
 using namespace std;
+
+Conflit::Conflit(string premiereNation, string secondeNation)
+    : nation1(std::move(premiereNation)), nation2(std::move(secondeNation))
+{
+    if(nation1 == nation2)
+        throw invalid_argument("Une nation ne peut pas être en conflit avec elle même");
+}
+
+const string &Conflit::getNation1() const
+{
+    return nation1;
+}
+
+const string &Conflit::getNation2() const
+{
+    return nation2;
+}
+
+bool Conflit::operator==(const string &uneNation) const
+{
+    return uneNation == nation1 || uneNation == nation2;
+}
+
+bool Conflit::operator==(const Conflit &autre) const
+{
+    return oppose(autre.nation1, autre.nation2);
+}
+
+bool Conflit::oppose(const string &premiereNation, const string &secondeNation) const
+{
+    return (nation1 == premiereNation && nation2 == secondeNation)
+        || (nation1 == secondeNation && nation2 == premiereNation);
+}
+
+ostream &operator<<(ostream &os, const Conflit &conflit)
+{
+    return os << "CONFLIT " << conflit.nation1 << " " << conflit.nation2;
+}
 
 Game::Game(const string &unFichierTransaction) : fichierTransaction(unFichierTransaction)
 {
@@ -149,7 +189,12 @@ void Game::construireGraph(const Vaisseaux &v, bool avecCout)
             const Planete &p2 = planetes[j];
             distance = Planete::calculerDistance(p1, p2);
 
-            if (distance <= distancePermise) // Inclure l'apartencance à un conflit ici
+            bool enConflit = std::any_of(conflits.begin(), conflits.end(),
+                [&](const Conflit &conflit) {
+                    return conflit.oppose(p1.getNation(), p2.getNation());
+                });
+
+            if (distance <= distancePermise && !enConflit)
             {
                 double aller = distance;
                 double retour = distance;
@@ -208,6 +253,8 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         message << "VAISSEAU " << v << endl;
         message << "DEPART " << p1 << endl;
         message << "ARRIVEE " << p2 << endl;
+        for(Conflit c : conflits)
+            message << c << endl;
 
         for (size_t i = 1; i < solution.size(); ++i)
         {
@@ -245,44 +292,57 @@ void Game::exectuer()
     string param;
     for (const Transaction &t : transactions)
     {
-        param = t.operation;
-        if (param == "#P")
+        try
         {
-            ChargerPlanetes(t.parametres[0]);
+            param = t.operation;
+            if (param == "#P")
+            {
+                ChargerPlanetes(t.parametres[0]);
+            }
+            else if (param == "#V")
+            {
+                ChargerVaisseaux(t.parametres[0]);
+            }
+            else if (param == "?1")
+            {
+                trouverSiChemin(t.parametres[0], t.parametres[1], t.parametres[2]);
+            }
+            else if (param == "?2")
+            {
+                string chemin = "";
+                if (t.parametres.size() == 4)
+                    chemin = t.parametres[3];
+                trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2], chemin);
+            }
+            else if (param == "?3")
+            {
+                string chemin = "";
+                if (t.parametres.size() == 4)
+                    chemin = t.parametres[3];
+                trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2], chemin, true);
+            }
+            else if (param == "/")
+            {
+                if (t.parametres.size() != 2)
+                    throw invalid_argument("Un conflit doit indiquer exactement deux nations");
+    
+                Conflit conflit(t.parametres[0], t.parametres[1]);
+                if (std::find(conflits.begin(), conflits.end(), conflit) == conflits.end())
+                    conflits.push_back(conflit);
+            }
+            else if (param == "!S")
+            {
+                // À compléter : traiter la commande !S.
+            }
+            else if (param == "&")
+            {
+                // À compléter : traiter la commande &.
+            }
         }
-        else if (param == "#V")
+        catch(const std::exception& e)
         {
-            ChargerVaisseaux(t.parametres[0]);
+            std::cerr << e.what() << '\n';
         }
-        else if (param == "?1")
-        {
-            trouverSiChemin(t.parametres[0], t.parametres[1], t.parametres[2]);
-        }
-        else if (param == "?2")
-        {
-            string chemin = "";
-            if (t.parametres.size() == 4)
-                chemin = t.parametres[3];
-            trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2], chemin);
-        }
-        else if (param == "?3")
-        {
-            string chemin = "";
-            if (t.parametres.size() == 4)
-                chemin = t.parametres[3];
-            trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2], chemin, true);
-        }
-        else if (param == "/")
-        {
-            // À compléter : traiter la commande /.
-        }
-        else if (param == "!S")
-        {
-            // À compléter : traiter la commande !S.
-        }
-        else if (param == "&")
-        {
-            // À compléter : traiter la commande &.
-        }
+        
     }
 }

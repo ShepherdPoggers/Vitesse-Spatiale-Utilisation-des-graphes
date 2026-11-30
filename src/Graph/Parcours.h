@@ -65,6 +65,12 @@ std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double
                 plusPetit = distances[i];
             }
         }
+        // Aucun sommet encore accessible : la destination est inatteignable.
+        if (pos == -1)
+        {
+            poids = INFINI;
+            return {};
+        }
         if (pos >= 0)
         {
             for (int voisin = g.premierVoisin(pos);
