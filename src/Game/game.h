@@ -1,5 +1,6 @@
 
 #pragma once
+#include <cstddef>
 #include <list>
 #include <memory>
 #include <string>
@@ -49,6 +50,8 @@ private:
     std::vector<Conflit> conflits;
     std::unique_ptr<Graphe<Planete>> carte;
     void ecrireConflits(std::ostream &message) const;
+    void verifierChargement() const;
+    void verifierNombreParametres(std::size_t nombreAttendu, const std::vector<std::string> &parametres) const;
 
 public:
     explicit Game(const std::string &unFichierTransaction);

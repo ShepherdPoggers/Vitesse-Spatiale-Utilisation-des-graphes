@@ -64,6 +64,19 @@ void Game::ecrireConflits(std::ostream &message) const
     }
 }
 
+void Game::verifierChargement() const
+{
+    if (planetes.empty() || typesVaisseaux.empty())
+        throw runtime_error("Chargez les planetes (#P) et les vaisseaux (#V) avant cette commande");
+}
+
+void Game::verifierNombreParametres(std::size_t nombreAttendu, const std::vector<std::string> &parametres) const
+{
+    if (parametres.size() != nombreAttendu)
+        throw invalid_argument("Nombre de parametres invalide : " + to_string(nombreAttendu)
+                               + " attendu(s), " + to_string(parametres.size()) + " recu(s)");
+}
+
 void Game::ChargerTransaction()
 {
     ifstream fichier(fichierTransaction);
@@ -336,7 +349,7 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
 
     ostringstream message;
     message << "SECTEURS " << secteurs.size() << endl;
-    message << "PLANETES " << fichierPlanet;
+    message << "PLANETES " << fichierPlanet << endl;
     message << "VAISSEAU " << v << endl;
     ecrireConflits(message);
     for (size_t i = 0; i < secteurs.size(); i++)
@@ -387,20 +400,27 @@ void Game::exectuer()
         try
         {
             param = t.operation;
+            if (param != "#P" && param != "#V")
+                verifierChargement();
+
             if (param == "#P")
             {
+                verifierNombreParametres(1, t.parametres);
                 ChargerPlanetes(t.parametres[0]);
             }
             else if (param == "#V")
             {
+                verifierNombreParametres(1, t.parametres);
                 ChargerVaisseaux(t.parametres[0]);
             }
             else if (param == "?1")
             {
+                verifierNombreParametres(3, t.parametres);
                 trouverSiChemin(t.parametres[0], t.parametres[1], t.parametres[2]);
             }
             else if (param == "?2")
             {
+                verifierNombreParametres(t.parametres.size() == 4 ? 4 : 3, t.parametres);
                 string chemin = "";
                 if (t.parametres.size() == 4)
                     chemin = t.parametres[3];
@@ -408,6 +428,7 @@ void Game::exectuer()
             }
             else if (param == "?3")
             {
+                verifierNombreParametres(t.parametres.size() == 4 ? 4 : 3, t.parametres);
                 string chemin = "";
                 if (t.parametres.size() == 4)
                     chemin = t.parametres[3];
@@ -415,8 +436,7 @@ void Game::exectuer()
             }
             else if (param == "/")
             {
-                if (t.parametres.size() != 2)
-                    throw invalid_argument("Un conflit doit indiquer exactement deux nations");
+                verifierNombreParametres(2, t.parametres);
 
                 Conflit conflit(t.parametres[0], t.parametres[1]);
                 if (std::find(conflits.begin(), conflits.end(), conflit) == conflits.end())
@@ -424,6 +444,7 @@ void Game::exectuer()
             }
             else if (param == "!S")
             {
+                verifierNombreParametres(t.parametres.size() == 2 ? 2 : 1, t.parametres);
                 string chemin = "";
                 if (t.parametres.size() == 2)
                     chemin = t.parametres[1];
@@ -431,6 +452,7 @@ void Game::exectuer()
             }
             else if (param == "&")
             {
+                verifierNombreParametres(0, t.parametres);
                 afficherTout();
             }
         }
