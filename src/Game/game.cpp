@@ -327,32 +327,18 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
 {
     const Vaisseaux v = trouverVaisseau(vNom);
     construireGraph(v);
-    vector<int> temp;
-    temp.reserve(planetes.size());
-    for (size_t position = 0; position < planetes.size(); ++position)
-        temp.push_back(static_cast<int>(position));
-
     vector<vector<Planete>> secteurs;
-    while (!temp.empty())
+    Parcours::reinitialiserMarques(*carte);
+    for (int i = 0; i < carte->nombreDeSommets(); i++)
     {
-        int pos = temp.front();
-        Parcours::reinitialiserMarques(*carte);
-        Parcours::BFS(*carte, pos, [](int) {});
-        vector<Planete> secteur;
-        for (size_t j = 0; j < temp.size();)
+        if (carte->obtenirMarque(i) == Parcours::NON_VISITE)
         {
-            if (carte->obtenirMarque(temp[j]) == 1)
-            {
-                secteur.push_back(planetes[temp[j]]);
-                temp.erase(temp.begin() + j);
-            }
-            else
-            {
-                j++;
-            }
+            vector<Planete> secteur;
+            Parcours::BFS(*carte, i, [&](int indice) {
+                secteur.push_back(planetes[indice]);
+            });
+            secteurs.push_back(move(secteur));
         }
-        if (!secteur.empty())
-            secteurs.push_back(secteur);
     }
 
     ostringstream message;
