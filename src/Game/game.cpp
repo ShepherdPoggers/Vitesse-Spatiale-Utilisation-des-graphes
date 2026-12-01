@@ -30,7 +30,7 @@ const string &Conflit::getNation2() const
 
 void Conflit::afficher() const
 {
-    cout << nation1 << " est en conflit avec " << nation2 << '\n';
+    cout << nation1 << " est en conflit avec " << nation2 << endl;
 }
 
 bool Conflit::operator==(const string &uneNation) const
@@ -61,7 +61,7 @@ void Game::ecrireConflits(std::ostream &message) const
 {
     for (const Conflit &c : conflits)
     {
-        message << c << '\n';
+        message << c << endl;
     }
 }
 
@@ -456,7 +456,7 @@ void Game::exectuer()
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            std::cerr << e.what() << endl;
         }
     }
 }
