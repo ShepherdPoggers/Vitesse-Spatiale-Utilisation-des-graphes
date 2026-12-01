@@ -5,7 +5,6 @@
 
 using namespace std;
 
-
 int main(int argc, char *argv[])
 {
     if (argc != 2)
@@ -14,8 +13,15 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    Game *jeu = new Game(argv[1]);
-    jeu->exectuer();
-    delete jeu;
+    try
+    {
+        Game jeu(argv[1]);
+        jeu.exectuer();
+    }
+    catch (const std::exception &e)
+    {
+        cerr << "Erreur : " << e.what() << '\n';
+        return 1;
+    }
     return 0;
 }

@@ -1,6 +1,8 @@
-SECTEURS 4
-SUPP-ID100-WP 100
+SECTEURS 5
+PLANETES Planetes20nations.txt
+VAISSEAU SUPP-ID100-WP 100.00
 SECTEUR 2 Delta_1 Delta_2 
+SECTEUR 1 Delta_3 
 SECTEUR 2 Delta_4 Delta_5 
 SECTEUR 13 Omega_1 Omega_2 Omega_3 Sigma_1 Omega_4 Omega_5 Sigma_3 Sigma_5 Sigma_6 Sigma_7 Sigma_8 Sigma_9 Omega_6 
 SECTEUR 2 Sigma_2 Sigma_4 

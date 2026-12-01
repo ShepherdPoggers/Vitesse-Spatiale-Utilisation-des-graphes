@@ -6,6 +6,7 @@
 #include <iostream>
 #include <algorithm>
 #include <utility>
+#include <iomanip>
 #include "Parcours.h"
 
 using namespace std;
@@ -73,8 +74,7 @@ void Game::verifierChargement() const
 void Game::verifierNombreParametres(std::size_t nombreAttendu, const std::vector<std::string> &parametres) const
 {
     if (parametres.size() != nombreAttendu)
-        throw invalid_argument("Nombre de parametres invalide : " + to_string(nombreAttendu)
-                               + " attendu(s), " + to_string(parametres.size()) + " recu(s)");
+        throw invalid_argument("Nombre de parametres invalide : " + to_string(nombreAttendu) + " attendu(s), " + to_string(parametres.size()) + " recu(s)");
 }
 
 void Game::ChargerTransaction()
@@ -270,6 +270,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
 
     vector<int> solution = dijkstra(*carte, indiceP1, indiceP2, poids);
     ostringstream message;
+    message << fixed << setprecision(2);
     message << "ROUTE " << route << endl;
     message << "PLANETES " << fichierPlanet << endl;
     message << "VAISSEAU " << v << endl;
@@ -282,7 +283,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         double distanceTotale = 0;
         double coutTotal = 0;
         message << "CHEMIN " << solution.size() << endl;
-        message << p1.getNom() << " 0 0" << endl;
+        message << p1.getNom() << " " << 0.0 << " " << 0.0 << endl;
         for (size_t i = 1; i < solution.size(); ++i)
         {
             const Planete &depart = planetes[solution[i - 1]];
@@ -348,6 +349,7 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
     }
 
     ostringstream message;
+    message << fixed << setprecision(2);
     message << "SECTEURS " << secteurs.size() << endl;
     message << "PLANETES " << fichierPlanet << endl;
     message << "VAISSEAU " << v << endl;
@@ -362,6 +364,7 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
         }
         message << endl;
     }
+    cout << message.str();
     if (!chemin.empty())
     {
         std::ofstream fichier(chemin);
@@ -376,6 +379,7 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
 void Game::afficherTout()
 {
     ostringstream message;
+    message << fixed << setprecision(2);
     message << "VAISSEAUX :" << endl;
     for (const Vaisseaux &v : typesVaisseaux)
     {
@@ -388,6 +392,7 @@ void Game::afficherTout()
     }
     message << "CONFLIT :" << endl;
     ecrireConflits(message);
+    
     cout << message.str();
 }
 

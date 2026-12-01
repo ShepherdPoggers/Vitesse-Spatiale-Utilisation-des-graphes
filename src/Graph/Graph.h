@@ -107,7 +107,7 @@ int Graphe<T>::voisinSuivant(int v, int w)
 template <typename T>
 void Graphe<T>::definirArete(int i, int j, double poids)
 {
-    assert(poids > 0);
+    assert(poids >= 0);
     auto& voisins = connexions[i];
     auto it = voisins.begin();
     // Conserve les voisins dans l'ordre croissant de leur indice.
