@@ -1,5 +1,6 @@
 #include "planete.h"
 #include <cmath>
+#include <iostream>
 #include <ostream>
 
 #include <utility>
@@ -45,6 +46,20 @@ int Planete::getPopulation() const
 double Planete::prix_essence() const
 {
     return prixEssence;
+}
+
+void Planete::afficher() const
+{
+    afficher(std::cout);
+}
+
+void Planete::afficher(std::ostream &sortie) const
+{
+    sortie << "Nom : " << nom << '\n'
+              << "Nation : " << nation << '\n'
+              << "Position : (" << x << ", " << y << ")\n"
+              << "Population : " << population << '\n'
+              << "Prix de l'essence : " << prixEssence << '\n';
 }
 
 bool Planete::operator==(const std::string &unString) const

@@ -24,6 +24,8 @@ public:
     double getY() const;
     int getPopulation() const;
     double prix_essence() const;
+    void afficher() const;
+    void afficher(std::ostream &sortie) const;
     static double calculerDistance(const Planete &p1, const Planete &p2);
 
     bool operator==(const std::string &unString) const;

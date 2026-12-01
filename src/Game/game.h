@@ -23,10 +23,12 @@ class Conflit
 private:
     std::string nation1;
     std::string nation2;
+
 public:
     Conflit(std::string premiereNation, std::string secondeNation);
     const std::string &getNation1() const;
     const std::string &getNation2() const;
+    void afficher() const;
     // Indique si une nation participe à ce conflit.
     bool operator==(const std::string &uneNation) const;
     // L'ordre des deux nations ne change pas le conflit.
@@ -61,6 +63,8 @@ public:
     void trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout = false);
     // Ajoute les transactions du fichier dans l'ordre, sans les exécuter.
     void ChargerTransaction();
+    void trouverSecteur(const std::string &vNom, const std::string &chemin);
+    void afficherTout();
     void exectuer();
 };
 

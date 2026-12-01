@@ -13,7 +13,7 @@ using namespace std;
 Conflit::Conflit(string premiereNation, string secondeNation)
     : nation1(std::move(premiereNation)), nation2(std::move(secondeNation))
 {
-    if(nation1 == nation2)
+    if (nation1 == nation2)
         throw invalid_argument("Une nation ne peut pas être en conflit avec elle même");
 }
 
@@ -25,6 +25,11 @@ const string &Conflit::getNation1() const
 const string &Conflit::getNation2() const
 {
     return nation2;
+}
+
+void Conflit::afficher() const
+{
+    cout << nation1 << " est en conflit avec " << nation2 << '\n';
 }
 
 bool Conflit::operator==(const string &uneNation) const
@@ -39,8 +44,7 @@ bool Conflit::operator==(const Conflit &autre) const
 
 bool Conflit::oppose(const string &premiereNation, const string &secondeNation) const
 {
-    return (nation1 == premiereNation && nation2 == secondeNation)
-        || (nation1 == secondeNation && nation2 == premiereNation);
+    return (nation1 == premiereNation && nation2 == secondeNation) || (nation1 == secondeNation && nation2 == premiereNation);
 }
 
 ostream &operator<<(ostream &os, const Conflit &conflit)
@@ -190,9 +194,10 @@ void Game::construireGraph(const Vaisseaux &v, bool avecCout)
             distance = Planete::calculerDistance(p1, p2);
 
             bool enConflit = std::any_of(conflits.begin(), conflits.end(),
-                [&](const Conflit &conflit) {
-                    return conflit.oppose(p1.getNation(), p2.getNation());
-                });
+                                         [&](const Conflit &conflit)
+                                         {
+                                             return conflit.oppose(p1.getNation(), p2.getNation());
+                                         });
 
             if (distance <= distancePermise && !enConflit)
             {
@@ -243,19 +248,21 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         route = "2";
 
     vector<int> solution = dijkstra(*carte, indiceP1, indiceP2, poids);
+    ostringstream message;
+    message << "ROUTE " << route << endl;
+    message << "PLANETES " << fichierPlanet << endl;
+    message << "VAISSEAU " << v << endl;
+    message << "DEPART " << p1 << endl;
+    message << "ARRIVEE " << p2 << endl;
     if (carte->obtenirMarque(indiceP2) == VISITE)
     {
         double distanceTotale = 0;
         double coutTotal = 0;
-        ostringstream message;
-        message << "ROUTE " << route << endl;
-        message << "PLANETES " << fichierPlanet << endl;
-        message << "VAISSEAU " << v << endl;
-        message << "DEPART " << p1 << endl;
-        message << "ARRIVEE " << p2 << endl;
-        for(Conflit c : conflits)
+        for (Conflit c : conflits)
+        {
             message << c << endl;
-
+        }
+        message << "CHEMIN " << solution.size() << endl;
         for (size_t i = 1; i < solution.size(); ++i)
         {
             const Planete &depart = planetes[solution[i - 1]];
@@ -270,20 +277,99 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
             message << arrivee.getNom() << " "
                     << distance << " " << cout << '\n';
         }
-        std::cout << message.str();
-
-        if (!chemin.empty())
-        {
-            std::ofstream fichier(chemin);
-
-            if (!fichier)
-                throw std::runtime_error("Impossible d'ouvrir : " + chemin);
-
-            fichier << message.str();
-        }
+        message << "TOTAL " << distanceTotale << " "
+                << coutTotal << " " << solution.size() - 2 << endl;
     }
     else
-        cout << "Aucun chemin n'existe entre " << p1 << " et " << p2 << endl;
+        message << "CHEMIN 0" << endl;
+    std::cout << message.str();
+
+    if (!chemin.empty())
+    {
+        std::ofstream fichier(chemin);
+
+        if (!fichier)
+            throw std::runtime_error("Impossible d'ouvrir : " + chemin);
+
+        fichier << message.str();
+    }
+}
+
+void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
+{
+    const Vaisseaux v = trouverVaisseau(vNom);
+    construireGraph(v);
+    vector<int> temp;
+    temp.reserve(planetes.size());
+    for (size_t position = 0; position < planetes.size(); ++position)
+        temp.push_back(static_cast<int>(position));
+
+    vector<vector<Planete>> secteurs;
+    while (!temp.empty())
+    {
+        int pos = temp.front();
+        reinitialiserMarques(*carte);
+        BFS(*carte, pos, [](int) {});
+        vector<Planete> secteur;
+        for (size_t j = 0; j < temp.size();)
+        {
+            if (carte->obtenirMarque(temp[j]) == 1)
+            {
+                secteur.push_back(planetes[temp[j]]);
+                temp.erase(temp.begin() + j);
+            }
+            else
+            {
+                j++;
+            }
+        }
+        if (secteur.size() > 1)
+            secteurs.push_back(secteur);
+    }
+
+    ostringstream message;
+    message << "SECTEURS " << secteurs.size() << endl;
+    message << v << endl;
+    for (size_t i = 0; i < secteurs.size(); i++)
+    {
+        size_t size = secteurs[i].size();
+        message << "SECTEUR " << size << " ";
+        for (size_t j = 0; j < size; j++)
+        {
+            message << secteurs[i][j] << " ";
+        }
+        message << endl;
+    }
+    if (!chemin.empty())
+    {
+        std::ofstream fichier(chemin);
+
+        if (!fichier)
+            throw std::runtime_error("Impossible d'ouvrir : " + chemin);
+
+        fichier << message.str();
+    }
+}
+
+void Game::afficherTout()
+{
+    ostringstream message;
+    message << "VAISSEAUX :" << endl;
+    for (const Vaisseaux &v : typesVaisseaux)
+    {
+        message << v << endl;
+    }
+    message << "PLANETE :" << endl;
+    for (const Planete &p : planetes)
+    {
+        p.afficher(message);
+    }
+    message << "CONFLIT :" << endl;
+    for (const Conflit &c : conflits)
+    {
+        message << c << endl;
+    }
+    cout << message.str();
 }
 
 void Game::exectuer()
@@ -325,24 +411,26 @@ void Game::exectuer()
             {
                 if (t.parametres.size() != 2)
                     throw invalid_argument("Un conflit doit indiquer exactement deux nations");
-    
+
                 Conflit conflit(t.parametres[0], t.parametres[1]);
                 if (std::find(conflits.begin(), conflits.end(), conflit) == conflits.end())
                     conflits.push_back(conflit);
             }
             else if (param == "!S")
             {
-                // À compléter : traiter la commande !S.
+                string chemin = "";
+                if (t.parametres.size() == 2)
+                    chemin = t.parametres[1];
+                trouverSecteur(t.parametres[0], chemin);
             }
             else if (param == "&")
             {
-                // À compléter : traiter la commande &.
+               afficherTout();
             }
         }
-        catch(const std::exception& e)
+        catch (const std::exception &e)
         {
             std::cerr << e.what() << '\n';
         }
-        
     }
 }
