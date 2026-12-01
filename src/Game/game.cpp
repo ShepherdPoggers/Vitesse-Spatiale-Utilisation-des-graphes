@@ -306,7 +306,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
             precedent = courrant;
         }
         message << "TOTAL " << distanceTotale << " "
-                << coutTotal << " " << size - 2 << endl;
+                << coutTotal << " " << std::max(0, size - 2) << endl;
     }
     else
         message << "CHEMIN 0" << endl;
@@ -334,9 +334,8 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
         if (carte->obtenirMarque(i) == Parcours::NON_VISITE)
         {
             vector<Planete> secteur;
-            Parcours::BFS(*carte, i, [&](int indice) {
-                secteur.push_back(planetes[indice]);
-            });
+            Parcours::BFS(*carte, i, [&](int indice)
+                          { secteur.push_back(planetes[indice]); });
             secteurs.push_back(move(secteur));
         }
     }
