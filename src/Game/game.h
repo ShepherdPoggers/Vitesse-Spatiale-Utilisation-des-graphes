@@ -1,6 +1,7 @@
 
 #pragma once
 #include <list>
+#include <memory>
 #include <string>
 #include <vector>
 #include <ostream>
@@ -46,7 +47,8 @@ private:
     std::vector<Planete> planetes;
     std::vector<Vaisseaux> typesVaisseaux;
     std::vector<Conflit> conflits;
-    Graphe<Planete> *carte;
+    std::unique_ptr<Graphe<Planete>> carte;
+    void ecrireConflits(std::ostream &message) const;
 
 public:
     explicit Game(const std::string &unFichierTransaction);

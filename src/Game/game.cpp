@@ -56,6 +56,14 @@ Game::Game(const string &unFichierTransaction) : fichierTransaction(unFichierTra
 {
 }
 
+void Game::ecrireConflits(std::ostream &message) const
+{
+    for (const Conflit &c : conflits)
+    {
+        message << c << '\n';
+    }
+}
+
 void Game::ChargerTransaction()
 {
     ifstream fichier(fichierTransaction);
@@ -118,7 +126,7 @@ void Game::ChargerPlanetes(const string &fichier)
         throw runtime_error("Erreur de lecture du fichier : " + fichier);
 
     planetes.swap(nouvellesPlanetes);
-    carte = new Graphe<Planete>(planetes);
+    carte = std::make_unique<Graphe<Planete>>(planetes);
 }
 
 void Game::ChargerVaisseaux(const string &fichier)
@@ -254,14 +262,12 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
     message << "VAISSEAU " << v << endl;
     message << "DEPART " << p1 << endl;
     message << "ARRIVEE " << p2 << endl;
+    ecrireConflits(message);
+
     if (carte->obtenirMarque(indiceP2) == VISITE)
     {
         double distanceTotale = 0;
         double coutTotal = 0;
-        for (Conflit c : conflits)
-        {
-            message << c << endl;
-        }
         message << "CHEMIN " << solution.size() << endl;
         message << p1.getNom() << " 0 0" << endl;
         for (size_t i = 1; i < solution.size(); ++i)
@@ -279,7 +285,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
                     << distance << " " << cout << '\n';
         }
         message << "TOTAL " << distanceTotale << " "
-                << coutTotal << " " << solution.size() - 2 << endl;
+                << coutTotal << " " << int(solution.size()) - 2 << endl;
     }
     else
         message << "CHEMIN 0" << endl;
@@ -324,13 +330,15 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
                 j++;
             }
         }
-        if (secteur.size() > 1)
+        if (!secteur.empty())
             secteurs.push_back(secteur);
     }
 
     ostringstream message;
     message << "SECTEURS " << secteurs.size() << endl;
-    message << v << endl;
+    message << "PLANETES " << fichierPlanet;
+    message << "VAISSEAU " << v << endl;
+    ecrireConflits(message);
     for (size_t i = 0; i < secteurs.size(); i++)
     {
         size_t size = secteurs[i].size();
@@ -366,10 +374,7 @@ void Game::afficherTout()
         p.afficher(message);
     }
     message << "CONFLIT :" << endl;
-    for (const Conflit &c : conflits)
-    {
-        message << c << endl;
-    }
+    ecrireConflits(message);
     cout << message.str();
 }
 
@@ -426,7 +431,7 @@ void Game::exectuer()
             }
             else if (param == "&")
             {
-               afficherTout();
+                afficherTout();
             }
         }
         catch (const std::exception &e)
