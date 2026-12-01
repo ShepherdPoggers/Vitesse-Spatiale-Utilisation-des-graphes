@@ -67,7 +67,7 @@ namespace Parcours
             // Recherche du sommet avec la plus petite étiquette
             for (size_t i = 0; i < distances.size(); i++)
             {
-                double marque = g.obtenirMarque(i);
+                int marque = g.obtenirMarque(i);
                 if (marque == NON_VISITE && distances[i] < plusPetit)
                 {
                     pos = i;
@@ -80,22 +80,19 @@ namespace Parcours
                 poids = INFINI;
                 return {};
             }
-            if (pos >= 0)
+
+            // Attribution des étiquettes aux sommets voisins du courrant
+            for (const Arete &arete : g.voisins(pos))
             {
-                // Attribution des étiquettes aux sommets voisins du courrant
-                for (int voisin = g.premierVoisin(pos);
-                     voisin < g.nombreDeSommets();
-                     voisin = g.voisinSuivant(pos, voisin))
+                int voisin = arete.sommetDestination();
+                double distance = arete.poids();
+                if (distance + plusPetit < distances[voisin])
                 {
-                    double distance = g.poids(pos, voisin);
-                    if (distance + plusPetit < distances[voisin])
-                    {
-                        distances[voisin] = (distance + plusPetit);
-                        precedent[voisin] = pos;
-                    }
+                    distances[voisin] = (distance + plusPetit);
+                    precedent[voisin] = pos;
                 }
-                g.definirMarque(pos, VISITE);
             }
+            g.definirMarque(pos, VISITE);
         }
         // Utilise un stack puisqu'on ajoute du dernier au premier
         // et qu'on parcoureras du premier au dernier par la suite

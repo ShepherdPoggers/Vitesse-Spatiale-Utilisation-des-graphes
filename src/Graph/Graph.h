@@ -4,30 +4,32 @@
 #include <vector>
 
 // Arête reliant un sommet à une destination, avec un poids.
-class Arete {
+class Arete
+{
     int destination;
     double valeurPoids;
 
 public:
     Arete();
     Arete(int v, double w);
-    int sommetDestination();
-    double poids();
+    int sommetDestination() const;
+    double poids() const;
 };
 
 template <typename T>
-class Graphe {
+class Graphe
+{
 private:
     std::vector<std::vector<Arete>> connexions; // Connexions sortantes de chaque sommet
     std::vector<T> sommets;
     int nombreSommets, nombreAretes; // Nombre de sommets et d’arêtes
-    int* marques; // Tableau des marques de visite
+    int *marques;                    // Tableau des marques de visite
     void initialiser(int n);
 
 public:
-    Graphe(const std::vector<T>& listeSommets);
-    Graphe(const Graphe&) = delete;
-    Graphe& operator=(const Graphe&) = delete;
+    Graphe(const std::vector<T> &listeSommets);
+    Graphe(const Graphe &) = delete;
+    Graphe &operator=(const Graphe &) = delete;
     ~Graphe();
 
     int nombreDeSommets();
@@ -40,18 +42,19 @@ public:
     double poids(int i, int j);
     int obtenirMarque(int v);
     void definirMarque(int v, int val);
-    const T& sommet(int indice) const;
+    const T &sommet(int indice) const;
+    const std::vector<Arete> &voisins(int pos) const;
     // Retourne le premier indice correspondant, ou -1 si l'élément est absent.
     // T doit pouvoir être comparé à Element avec operator==.
     template <typename Element>
-    int trouverIndice(const Element& element) const;
+    int trouverIndice(const Element &element) const;
     void effacerAretes();
 };
 
 // ----- Graphe -----
 
 template <typename T>
-Graphe<T>::Graphe(const std::vector<T>& listeSommets)
+Graphe<T>::Graphe(const std::vector<T> &listeSommets)
 {
     sommets = listeSommets;
     initialiser(static_cast<int>(sommets.size()));
@@ -94,8 +97,10 @@ int Graphe<T>::premierVoisin(int v)
 template <typename T>
 int Graphe<T>::voisinSuivant(int v, int w)
 {
-    for (auto it = connexions[v].begin(); it != connexions[v].end(); ++it) {
-        if (it->sommetDestination() == w) {
+    for (auto it = connexions[v].begin(); it != connexions[v].end(); ++it)
+    {
+        if (it->sommetDestination() == w)
+        {
             ++it;
             return it != connexions[v].end() ? it->sommetDestination() : nombreSommets;
         }
@@ -108,15 +113,18 @@ template <typename T>
 void Graphe<T>::definirArete(int i, int j, double poids)
 {
     assert(poids >= 0);
-    auto& voisins = connexions[i];
+    auto &voisins = connexions[i];
     auto it = voisins.begin();
     // Conserve les voisins dans l'ordre croissant de leur indice.
     while (it != voisins.end() && it->sommetDestination() < j)
         ++it;
 
-    if (it != voisins.end() && it->sommetDestination() == j) {
+    if (it != voisins.end() && it->sommetDestination() == j)
+    {
         *it = Arete(j, poids);
-    } else {
+    }
+    else
+    {
         voisins.insert(it, Arete(j, poids));
         ++nombreAretes;
     }
@@ -125,9 +133,11 @@ void Graphe<T>::definirArete(int i, int j, double poids)
 template <typename T>
 void Graphe<T>::supprimerArete(int i, int j)
 {
-    auto& voisins = connexions[i];
-    for (auto it = voisins.begin(); it != voisins.end(); ++it) {
-        if (it->sommetDestination() == j) {
+    auto &voisins = connexions[i];
+    for (auto it = voisins.begin(); it != voisins.end(); ++it)
+    {
+        if (it->sommetDestination() == j)
+        {
             voisins.erase(it);
             --nombreAretes;
             return;
@@ -138,7 +148,8 @@ void Graphe<T>::supprimerArete(int i, int j)
 template <typename T>
 bool Graphe<T>::existeArete(int i, int j)
 {
-    for (auto& arete : connexions[i]) {
+    for (auto &arete : connexions[i])
+    {
         if (arete.sommetDestination() == j)
             return true;
     }
@@ -149,7 +160,7 @@ bool Graphe<T>::existeArete(int i, int j)
 template <typename T>
 void Graphe<T>::effacerAretes()
 {
-    for (auto& voisins : connexions)
+    for (auto &voisins : connexions)
         voisins.clear();
 
     nombreAretes = 0;
@@ -158,7 +169,8 @@ void Graphe<T>::effacerAretes()
 template <typename T>
 double Graphe<T>::poids(int i, int j)
 {
-    for (auto& arete : connexions[i]) {
+    for (auto &arete : connexions[i])
+    {
         if (arete.sommetDestination() == j)
             return arete.poids();
     }
@@ -173,19 +185,26 @@ template <typename T>
 void Graphe<T>::definirMarque(int v, int val) { marques[v] = val; }
 
 template <typename T>
-const T& Graphe<T>::sommet(int indice) const
+const T &Graphe<T>::sommet(int indice) const
 {
     return sommets.at(indice);
 }
 
 template <typename T>
 template <typename Element>
-int Graphe<T>::trouverIndice(const Element& element) const
+int Graphe<T>::trouverIndice(const Element &element) const
 {
-    for (int i = 0; i < nombreSommets; ++i) {
+    for (int i = 0; i < nombreSommets; ++i)
+    {
         if (sommets[i] == element)
             return i;
     }
 
     return -1;
+}
+
+template <typename T>
+const std::vector<Arete> &Graphe<T>::voisins(int pos) const
+{
+    return connexions[pos];
 }
