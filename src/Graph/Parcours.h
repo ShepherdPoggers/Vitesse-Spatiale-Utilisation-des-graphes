@@ -11,6 +11,7 @@ namespace Parcours
 
     const int NON_VISITE = 0;
     const int VISITE = 1;
+    const double INFINI = std::numeric_limits<double>::infinity();
 
     // Remet toutes les marques à zéro avant un nouveau parcours.
     template <typename T>
@@ -52,7 +53,6 @@ namespace Parcours
     std::stack<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double &poids)
     {
         // Utilisation de l'infini si un sommet n'est pas encore visiter INFINI sera toujours plus grand
-        const double INFINI = std::numeric_limits<double>::infinity();
         reinitialiserMarques(g);
         std::vector<double> distances(g.nombreDeSommets(), INFINI);
         std::vector<int> precedent(g.nombreDeSommets(), -1);
