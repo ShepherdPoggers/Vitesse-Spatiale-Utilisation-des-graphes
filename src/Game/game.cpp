@@ -200,7 +200,7 @@ const Planete &Game::trouverPlanet(const string &unString) const
 
 void Game::construireGraph(const Vaisseaux &v, bool avecCout)
 {
-    reinitialiserMarques(*carte);
+    Parcours::reinitialiserMarques(*carte);
     carte->effacerAretes();
     size_t size = planetes.size();
 
@@ -246,8 +246,8 @@ void Game::trouverSiChemin(const std::string &vNom, const std::string &p1Nom, co
     int indiceP1 = carte->trouverIndice(p1);
     int indiceP2 = carte->trouverIndice(p2);
 
-    BFS(*carte, indiceP1, [](int) {});
-    if (carte->obtenirMarque(indiceP2) == VISITE)
+    Parcours::BFS(*carte, indiceP1, [](int) {});
+    if (carte->obtenirMarque(indiceP2) == Parcours::VISITE)
         cout << "Un chemin existe entre " << p1 << " et " << p2 << endl;
     else
         cout << "Aucun chemin n'existe entre " << p1 << " et " << p2 << endl;
@@ -268,7 +268,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
     else
         route = "2";
 
-    stack<int> solution = dijkstra(*carte, indiceP1, indiceP2, poids);
+    stack<int> solution = Parcours::dijkstra(*carte, indiceP1, indiceP2, poids);
     ostringstream message;
     message << fixed << setprecision(2);
     message << "ROUTE " << route << endl;
@@ -278,7 +278,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
     message << "ARRIVEE " << p2 << endl;
     ecrireConflits(message);
 
-    if (carte->obtenirMarque(indiceP2) == VISITE)
+    if (carte->obtenirMarque(indiceP2) == Parcours::VISITE)
     {
         double distanceTotale = 0;
         double coutTotal = 0;
@@ -336,8 +336,8 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
     while (!temp.empty())
     {
         int pos = temp.front();
-        reinitialiserMarques(*carte);
-        BFS(*carte, pos, [](int) {});
+        Parcours::reinitialiserMarques(*carte);
+        Parcours::BFS(*carte, pos, [](int) {});
         vector<Planete> secteur;
         for (size_t j = 0; j < temp.size();)
         {
