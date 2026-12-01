@@ -4,6 +4,7 @@
 #include "list"
 #include <limits>
 #include <algorithm>
+#include <stack>
 
 const int NON_VISITE = 0;
 const int VISITE = 1;
@@ -43,12 +44,14 @@ void BFS(Graphe<T> &g, int debut, Visite visiter)
     }
 }
 template <typename T>
-std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double &poids)
+std::stack<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double &poids)
 {
+    // Utilisation de l'infini si un sommet n'est pas encore visiter INFINI sera toujours plus grand
     const double INFINI = std::numeric_limits<double>::infinity();
     reinitialiserMarques(g);
     std::vector<double> distances(g.nombreDeSommets(), INFINI);
     std::vector<int> precedent(g.nombreDeSommets(), -1);
+    // Permet de le début du parcours au début
     distances[debut] = 0.0;
     int pos = -1;
 
@@ -56,6 +59,7 @@ std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double
     {
         double plusPetit = INFINI;
         pos = -1;
+        // Recherche du sommet avec la plus petite étiquette
         for (size_t i = 0; i < distances.size(); i++)
         {
             double marque = g.obtenirMarque(i);
@@ -73,6 +77,7 @@ std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double
         }
         if (pos >= 0)
         {
+            // Attribution des étiquettes aux sommets voisins du courrant
             for (int voisin = g.premierVoisin(pos);
                  voisin < g.nombreDeSommets();
                  voisin = g.voisinSuivant(pos, voisin))
@@ -87,14 +92,15 @@ std::vector<int> dijkstra(Graphe<T> &g, const int &debut, const int &fin, double
             g.definirMarque(pos, VISITE);
         }
     }
-    std::vector<int> solution;
+    // Utilise un stack puisqu'on ajoute du dernier au premier 
+    // et qu'on parcoureras du premier au dernier par la suite
+    std::stack<int> solution;
     pos = fin;
     while (pos != -1)
     {
-        solution.push_back(pos);
+        solution.push(pos);
         pos = precedent[pos];
     }
     poids = distances[fin];
-    std::reverse(solution.begin(), solution.end());
     return solution;
 }

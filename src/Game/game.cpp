@@ -268,7 +268,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
     else
         route = "2";
 
-    vector<int> solution = dijkstra(*carte, indiceP1, indiceP2, poids);
+    stack<int> solution = dijkstra(*carte, indiceP1, indiceP2, poids);
     ostringstream message;
     message << fixed << setprecision(2);
     message << "ROUTE " << route << endl;
@@ -284,10 +284,16 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         double coutTotal = 0;
         message << "CHEMIN " << solution.size() << endl;
         message << p1.getNom() << " " << 0.0 << " " << 0.0 << endl;
-        for (size_t i = 1; i < solution.size(); ++i)
+        // On prend la solution au debut puisqu'on reduit la taille de la pile au fur et à mesure du parcours
+        int size = int(solution.size());
+        int precedent = solution.top();
+        solution.pop();
+        while (!solution.empty())
         {
-            const Planete &depart = planetes[solution[i - 1]];
-            const Planete &arrivee = planetes[solution[i]];
+            int courrant = solution.top();
+            solution.pop();
+            const Planete &depart = planetes[precedent];
+            const Planete &arrivee = planetes[courrant];
 
             double distance = Planete::calculerDistance(depart, arrivee);
             double cout = distance * depart.prix_essence();
@@ -296,10 +302,11 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
             coutTotal += cout;
 
             message << arrivee.getNom() << " "
-                    << distance << " " << cout << '\n';
+                    << distance << " " << cout << endl;
+            precedent = courrant;
         }
         message << "TOTAL " << distanceTotale << " "
-                << coutTotal << " " << int(solution.size()) - 2 << endl;
+                << coutTotal << " " << size - 2 << endl;
     }
     else
         message << "CHEMIN 0" << endl;
@@ -392,7 +399,7 @@ void Game::afficherTout()
     }
     message << "CONFLIT :" << endl;
     ecrireConflits(message);
-    
+
     cout << message.str();
 }
 
