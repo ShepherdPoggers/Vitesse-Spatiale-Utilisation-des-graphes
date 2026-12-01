@@ -263,6 +263,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
             message << c << endl;
         }
         message << "CHEMIN " << solution.size() << endl;
+        message << p1.getNom() << " 0 0" << endl;
         for (size_t i = 1; i < solution.size(); ++i)
         {
             const Planete &depart = planetes[solution[i - 1]];

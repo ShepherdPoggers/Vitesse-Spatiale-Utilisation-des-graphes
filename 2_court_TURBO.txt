@@ -5,6 +5,7 @@ DEPART Delta_1
 ARRIVEE Omega_1
 CONFLIT Delta Omega
 CHEMIN 4
+Delta_1 0 0
 Delta_4 163.719 11285.2
 Sigma_1 170.309 19791.6
 Omega_1 135.204 19823.5
