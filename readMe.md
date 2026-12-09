@@ -58,3 +58,4 @@ Les commandes qui précisent un fichier de sortie y écrivent leurs résultats.
 
 ## Déclaration d’utilisation de l’intelligence artificielle
 Nous avons utiliser l'IA pour valider qu'il n'y a pas de "dangling pointer" ni de fuite de mémoire.
+Nous l'avons utilser pour poser nos questions lors de la conception du graph et expliquer certaines notions.
