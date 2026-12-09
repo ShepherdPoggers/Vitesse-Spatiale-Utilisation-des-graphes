@@ -109,6 +109,7 @@ void Game::ChargerTransaction()
 void Game::ChargerPlanetes(const string &fichier)
 {
     ifstream entree(fichier);
+    string lastPlanet = fichierPlanet;
     if (!entree)
         throw runtime_error("Impossible d'ouvrir le fichier de planetes : " + fichier);
 
@@ -125,12 +126,19 @@ void Game::ChargerPlanetes(const string &fichier)
         {
             string nom, nation;
             double x, y, prixEssence;
-            int population;
+            int64_t population;
             if (!(champs >> nom >> x >> y >> population >> nation >> prixEssence))
+            {
+                fichierPlanet = lastPlanet;
                 throw runtime_error("Planete invalide dans " + fichier + ", ligne " + to_string(numeroLigne));
+            }
             champs >> ws;
             if (!champs.eof())
+            {
+                fichierPlanet = lastPlanet;
+
                 throw runtime_error("Champs en trop dans " + fichier + ", ligne " + to_string(numeroLigne));
+            }
 
             nouvellesPlanetes.emplace_back(nom, x, y, population, nation, prixEssence);
         }

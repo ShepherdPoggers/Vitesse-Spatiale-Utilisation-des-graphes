@@ -9,7 +9,8 @@ class Planete
     std::string nation;
     double x = 0.0;
     double y = 0.0;
-    int population = 0;
+    // Utilisation int64_t pour supporter très grande pop.
+    int64_t population = 0;
     double prixEssence = 0.0;
 
 public:
