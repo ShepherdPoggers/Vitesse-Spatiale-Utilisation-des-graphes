@@ -81,7 +81,6 @@ bool Planete::operator==(const Planete &unePlanete) const
 
 double Planete::calculerDistance(const Planete& p1, const Planete& p2)
 {
-
     double dx = (p1.x - p2.x);
     double dy = (p1.y - p2.y);
     double hyp = sqrt((pow(dx, 2) + pow(dy, 2)));

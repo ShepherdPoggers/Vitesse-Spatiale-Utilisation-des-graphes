@@ -1,5 +1,6 @@
 #ifndef VITESSE_SPATIALE_UTILISATION_DES_GRAPHES_PLANETE_H
 #define VITESSE_SPATIALE_UTILISATION_DES_GRAPHES_PLANETE_H
+#include <cstdint>
 #include <iosfwd>
 #include <string>
 
