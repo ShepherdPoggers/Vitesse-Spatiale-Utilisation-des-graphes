@@ -272,7 +272,11 @@ void Game::locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom
 {
     vector<double> list(typesVaisseaux.size());
     for (size_t i = 0; i < typesVaisseaux.size(); i++)
-        trouverPlusCourtChemin(typesVaisseaux[i].getModele(), p1Nom, p2Nom, "", true, &list[i]);
+    {
+        trouverPlusCourtChemin(typesVaisseaux[i].getModele(), p1Nom, p2Nom, "", true, &list[i], false);
+        if (list[i] >= 0)
+            list[i] += typesVaisseaux[i].getPrixLocation();
+    }
 
     ostringstream message;
     message << fixed << setprecision(2);
@@ -290,17 +294,28 @@ void Game::locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom
             message << typesVaisseaux[i].getModele()
                     << " : " << cout << endl;
         }
+        else
+            message << typesVaisseaux[i].getModele() << " : trajet impossible" << endl;
     }
 
     if (plusPetit != -1)
     {
-        message << "Vaisseau retenu : " << typesVaisseaux[plusPetit].getModele() << endl;
-        trouverPlusCourtChemin(typesVaisseaux[plusPetit].getModele(), p1Nom, p2Nom, chemin, true);
+        const Vaisseaux &retenu = typesVaisseaux[plusPetit];
+        message << "\nVaisseau retenu : " << retenu.getModele() << endl;
+        message << "Location : " << retenu.getPrixLocation() << endl;
+        message << "Carburant : " << list[plusPetit] - retenu.getPrixLocation() << endl;
+        message << "Total : " << list[plusPetit] << endl;
+        cout << message.str();
+        trouverPlusCourtChemin(retenu.getModele(), p1Nom, p2Nom, chemin, true);
+    }
+    else
+    {
+        message << "Aucun vaisseau ne peut effectuer ce trajet." << endl;
         cout << message.str();
     }
 }
 
-void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout, double *prix)
+void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout, double *prix, bool afficher)
 {
     const Vaisseaux v = trouverVaisseau(vNom);
     const Planete p1 = trouverPlanet(p1Nom);
@@ -336,7 +351,6 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         int size = int(solution.size());
         int precedent = solution.top();
         solution.pop();
-        coutTotal += v.getPrixLocation();
         while (!solution.empty())
         {
             int courrant = solution.top();
@@ -362,7 +376,8 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         message << "CHEMIN 0" << endl;
         coutTotal = -1;
     }
-    std::cout << message.str();
+    if (afficher)
+        std::cout << message.str();
 
     if (!chemin.empty())
     {
