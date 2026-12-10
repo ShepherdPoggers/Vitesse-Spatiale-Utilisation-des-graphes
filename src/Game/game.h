@@ -65,8 +65,7 @@ public:
     const Vaisseaux &trouverVaisseau(const std::string &unString) const;
     const Planete &trouverPlanet(const std::string &unString) const;
     void trouverSiChemin(const std::string &v, const std::string &p1, const std::string &p2);
-    void trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout = false, double* prix = nullptr, 
-        std::ostringstream* messageSortie = nullptr);
+    void trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout = false, double* prix = nullptr);
     // Ajoute les transactions du fichier dans l'ordre, sans les exécuter.
     void ChargerTransaction();
     void locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin);
