@@ -15,7 +15,7 @@ class Planete
 
 public:
     // Constructor
-    Planete(std::string name, double x, double y, int population, std::string nation,
+    Planete(std::string name, double x, double y, int64_t population, std::string nation,
             double prix_essence);
 
     // Getter

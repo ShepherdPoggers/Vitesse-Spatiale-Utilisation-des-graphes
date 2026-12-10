@@ -168,13 +168,20 @@ void Game::ChargerVaisseaux(const string &fichier)
         {
             string modele;
             double capaciteEssence;
+            double prixLocation = 0.0;
             if (!(champs >> modele >> capaciteEssence))
                 throw runtime_error("Vaisseau invalide dans " + fichier + ", ligne " + to_string(numeroLigne));
             champs >> ws;
             if (!champs.eof())
+            {
+                if (!(champs >> prixLocation))
+                    throw runtime_error("Prix de location invalide dans " + fichier + ", ligne " + to_string(numeroLigne));
+                champs >> ws;
+            }
+            if (!champs.eof())
                 throw runtime_error("Champs en trop dans " + fichier + ", ligne " + to_string(numeroLigne));
 
-            nouveauxVaisseaux.emplace_back(modele, capaciteEssence);
+            nouveauxVaisseaux.emplace_back(modele, capaciteEssence, prixLocation);
         }
     }
     if (entree.bad())
@@ -261,7 +268,49 @@ void Game::trouverSiChemin(const std::string &vNom, const std::string &p1Nom, co
         cout << "Aucun chemin n'existe entre " << p1 << " et " << p2 << endl;
 }
 
-void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout)
+void Game::locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin)
+{
+    vector<double> list(typesVaisseaux.size());
+    for (size_t i = 0; i < typesVaisseaux.size(); i++)
+        trouverPlusCourtChemin(typesVaisseaux[i].getModele(), p1Nom, p2Nom, "", true, &list[i]);
+
+    ostringstream message;
+
+    int plusPetit = -1;
+    for (size_t i = 0; i < list.size(); i++)
+    {
+        double cout = list[i];
+        if (cout >= 0)
+        {
+            double poids = list[plusPetit];
+            if (plusPetit == -1)
+            {
+                plusPetit = static_cast<int>(i);
+            }
+            else if (poids > cout)
+            {
+                plusPetit = static_cast<int>(i);
+            }
+            message << typesVaisseaux[i].getModele() << " : " << poids << endl;
+        }
+    }
+
+    if (plusPetit != -1)
+    {
+        message << "Vaisseau retenu : " << typesVaisseaux[plusPetit].getModele() << endl;
+        if (!chemin.empty())
+        {
+            std::ofstream fichier(chemin);
+            if (!fichier)
+                throw std::runtime_error("Impossible d'ouvrir : " + chemin);
+
+            trouverPlusCourtChemin(typesVaisseaux[plusPetit].getModele(), p1Nom, p2Nom, "", true, nullptr, &message);
+            fichier << message.str();
+        }
+    }
+}
+
+void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1Nom, const std::string &p2Nom, const std::string &chemin, bool utiliseCout, double *prix, std::ostringstream *messageSortie)
 {
     const Vaisseaux v = trouverVaisseau(vNom);
     const Planete p1 = trouverPlanet(p1Nom);
@@ -286,10 +335,10 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
     message << "ARRIVEE " << p2 << endl;
     ecrireConflits(message);
 
+    double coutTotal = 0;
     if (carte->obtenirMarque(indiceP2) == Parcours::VISITE)
     {
         double distanceTotale = 0;
-        double coutTotal = 0;
         message << "CHEMIN " << solution.size() << endl;
         message << p1.getNom() << " " << 0.0 << " " << 0.0 << endl;
         // On prend la solution au debut puisqu'on reduit la taille de la pile au fur et à mesure du parcours
@@ -308,6 +357,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
 
             distanceTotale += distance;
             coutTotal += cout;
+            coutTotal += v.getPrixLocation();
 
             message << arrivee.getNom() << " "
                     << distance << " " << cout << endl;
@@ -317,7 +367,10 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
                 << coutTotal << " " << std::max(0, size - 2) << endl;
     }
     else
+    {
         message << "CHEMIN 0" << endl;
+        coutTotal = -1;
+    }
     std::cout << message.str();
 
     if (!chemin.empty())
@@ -329,6 +382,10 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
 
         fichier << message.str();
     }
+    if (prix != nullptr)
+        *prix = coutTotal;
+    if (messageSortie != nullptr)
+        *messageSortie << message.str();
 }
 
 void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
@@ -438,6 +495,12 @@ void Game::exectuer()
                 if (t.parametres.size() == 4)
                     chemin = t.parametres[3];
                 trouverPlusCourtChemin(t.parametres[0], t.parametres[1], t.parametres[2], chemin, true);
+            }
+            else if (param == "?4")
+            {
+                verifierNombreParametres(t.parametres.size() == 3 ? 3 : 2, t.parametres);
+                string chemin = t.parametres.size() == 3 ? t.parametres[2] : "";
+                locationMoinsChere(t.parametres[0], t.parametres[1], chemin);
             }
             else if (param == "/")
             {

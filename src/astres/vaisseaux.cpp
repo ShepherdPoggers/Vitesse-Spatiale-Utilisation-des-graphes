@@ -3,9 +3,9 @@
 #include <ostream>
 #include <utility>
 
-Vaisseaux::Vaisseaux(std::string modele, const double capacite_essence)
+Vaisseaux::Vaisseaux(std::string modele, const double capacite_essence, double unPrixLocation)
     : modele(std::move(modele)),
-      capaciteEssence(capacite_essence) {
+      capaciteEssence(capacite_essence), prixLocation(unPrixLocation) {
 }
 
 std::string Vaisseaux::getModele() const {
@@ -23,5 +23,10 @@ bool Vaisseaux::operator==(const std::string &unString) const
 
 std::ostream& operator<<(std::ostream& sortie, const Vaisseaux& vaisseau)
 {
-    return sortie << vaisseau.modele << " " << vaisseau.capaciteEssence;
+    return sortie << vaisseau.modele << " " << vaisseau.capaciteEssence << " " << vaisseau.prixLocation;
+}
+
+double Vaisseaux::getPrixLocation() const
+{
+    return prixLocation;
 }

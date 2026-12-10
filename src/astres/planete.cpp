@@ -6,7 +6,7 @@
 #include <utility>
 
 // Constructor
-Planete::Planete(std::string name, const double x, const double y, const int population, std::string nation,
+Planete::Planete(std::string name, const double x, const double y, const int64_t population, std::string nation,
                  const double prix_essence)
     : nom(std::move(name)),
       nation(std::move(nation)),
