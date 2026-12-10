@@ -275,23 +275,20 @@ void Game::locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom
         trouverPlusCourtChemin(typesVaisseaux[i].getModele(), p1Nom, p2Nom, "", true, &list[i]);
 
     ostringstream message;
+    message << fixed << setprecision(2);
 
     int plusPetit = -1;
-    for (size_t i = 0; i < list.size(); i++)
+
+    for (size_t i = 0; i < list.size(); ++i)
     {
         double cout = list[i];
         if (cout >= 0)
         {
-            double poids = list[plusPetit];
-            if (plusPetit == -1)
-            {
+            if (plusPetit == -1 || cout < list[plusPetit])
                 plusPetit = static_cast<int>(i);
-            }
-            else if (poids > cout)
-            {
-                plusPetit = static_cast<int>(i);
-            }
-            message << typesVaisseaux[i].getModele() << " : " << poids << endl;
+
+            message << typesVaisseaux[i].getModele()
+                    << " : " << cout << endl;
         }
     }
 
@@ -345,6 +342,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         int size = int(solution.size());
         int precedent = solution.top();
         solution.pop();
+        coutTotal += v.getPrixLocation();
         while (!solution.empty())
         {
             int courrant = solution.top();
@@ -357,7 +355,6 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
 
             distanceTotale += distance;
             coutTotal += cout;
-            coutTotal += v.getPrixLocation();
 
             message << arrivee.getNom() << " "
                     << distance << " " << cout << endl;
