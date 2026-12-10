@@ -2,6 +2,7 @@
 #define VITESSE_SPATIALE_UTILISATION_DES_GRAPHES_PLANETE_H
 #include <iosfwd>
 #include <string>
+#include <cstdint>
 
 class Planete
 {
