@@ -2,10 +2,16 @@
 
 #include <ostream>
 #include <utility>
+#include <stdexcept>
+
 
 Vaisseaux::Vaisseaux(std::string modele, const double capacite_essence, double unPrixLocation)
     : modele(std::move(modele)),
-      capaciteEssence(capacite_essence), prixLocation(unPrixLocation) {
+      capaciteEssence(capacite_essence), prixLocation(unPrixLocation) 
+{
+    if(prixLocation < 0)
+        throw std::invalid_argument("Le prix de location ne peut pas être négatif");
+
 }
 
 std::string Vaisseaux::getModele() const {
