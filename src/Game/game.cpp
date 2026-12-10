@@ -272,12 +272,7 @@ void Game::locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom
 {
     vector<double> list(typesVaisseaux.size());
     for (size_t i = 0; i < typesVaisseaux.size(); i++)
-    {
-        const Vaisseaux &vaisseau = typesVaisseaux[i];
-        trouverPlusCourtChemin(vaisseau.getModele(), p1Nom, p2Nom, "", true, &list[i]);
-        if (list[i] >= 0)
-            list[i] += vaisseau.getPrixLocation();
-    }
+        trouverPlusCourtChemin(typesVaisseaux[i].getModele(), p1Nom, p2Nom, "", true, &list[i]);
 
     ostringstream message;
     message << fixed << setprecision(2);
@@ -300,12 +295,16 @@ void Game::locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom
     if (plusPetit != -1)
     {
         message << "Vaisseau retenu : " << typesVaisseaux[plusPetit].getModele() << endl;
-        trouverPlusCourtChemin(typesVaisseaux[plusPetit].getModele(), p1Nom, p2Nom, chemin, true, nullptr, &message);
+        trouverPlusCourtChemin(typesVaisseaux[plusPetit].getModele(), p1Nom, p2Nom, "", true, nullptr, &message);
+        if (!chemin.empty())
+        {
+            std::ofstream fichier(chemin);
+            if (!fichier)
+                throw std::runtime_error("Impossible d'ouvrir : " + chemin);
+
+            fichier << message.str();
+        }
         cout << message.str();
-    }
-    else
-    {
-        cout << "Aucun vaisseau ne peut effectuer ce trajet." << endl;
     }
 }
 
@@ -329,7 +328,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
     message << fixed << setprecision(2);
     message << "ROUTE " << route << endl;
     message << "PLANETES " << fichierPlanet << endl;
-    message << "VAISSEAU " << v.getModele() << " " << v.getCapaciteEssence() << endl;
+    message << "VAISSEAU " << v << endl;
     message << "DEPART " << p1 << endl;
     message << "ARRIVEE " << p2 << endl;
     ecrireConflits(message);
@@ -344,6 +343,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         int size = int(solution.size());
         int precedent = solution.top();
         solution.pop();
+        coutTotal += v.getPrixLocation();
         while (!solution.empty())
         {
             int courrant = solution.top();
@@ -369,8 +369,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         message << "CHEMIN 0" << endl;
         coutTotal = -1;
     }
-    if (prix == nullptr && messageSortie == nullptr)
-        std::cout << message.str();
+    std::cout << message.str();
 
     if (!chemin.empty())
     {
@@ -379,8 +378,7 @@ void Game::trouverPlusCourtChemin(const std::string &vNom, const std::string &p1
         if (!fichier)
             throw std::runtime_error("Impossible d'ouvrir : " + chemin);
 
-        if (!(fichier << message.str() << flush))
-            throw std::runtime_error("Impossible d'écrire : " + chemin);
+        fichier << message.str();
     }
     if (prix != nullptr)
         *prix = coutTotal;
@@ -409,7 +407,7 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
     message << fixed << setprecision(2);
     message << "SECTEURS " << secteurs.size() << endl;
     message << "PLANETES " << fichierPlanet << endl;
-    message << "VAISSEAU " << v.getModele() << " " << v.getCapaciteEssence() << endl;
+    message << "VAISSEAU " << v << endl;
     ecrireConflits(message);
     for (size_t i = 0; i < secteurs.size(); i++)
     {
