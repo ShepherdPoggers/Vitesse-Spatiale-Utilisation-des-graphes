@@ -413,7 +413,7 @@ void Game::trouverSecteur(const std::string &vNom, const std::string &chemin)
     message << fixed << setprecision(2);
     message << "SECTEURS " << secteurs.size() << endl;
     message << "PLANETES " << fichierPlanet << endl;
-    message << "VAISSEAU " << v << endl;
+    message << "VAISSEAU " << v.getModele() << " " << v.getCapaciteEssence() << endl;
     ecrireConflits(message);
     for (size_t i = 0; i < secteurs.size(); i++)
     {
