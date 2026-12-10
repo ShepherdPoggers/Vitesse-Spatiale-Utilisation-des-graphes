@@ -295,15 +295,16 @@ void Game::locationMoinsChere(const std::string &p1Nom, const std::string &p2Nom
     if (plusPetit != -1)
     {
         message << "Vaisseau retenu : " << typesVaisseaux[plusPetit].getModele() << endl;
+        trouverPlusCourtChemin(typesVaisseaux[plusPetit].getModele(), p1Nom, p2Nom, "", true, nullptr, &message);
         if (!chemin.empty())
         {
             std::ofstream fichier(chemin);
             if (!fichier)
                 throw std::runtime_error("Impossible d'ouvrir : " + chemin);
 
-            trouverPlusCourtChemin(typesVaisseaux[plusPetit].getModele(), p1Nom, p2Nom, "", true, nullptr, &message);
             fichier << message.str();
         }
+        cout << message.str();
     }
 }
 
